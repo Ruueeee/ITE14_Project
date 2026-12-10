@@ -1,0 +1,84 @@
+#include "engine.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static Book make_book(int id, const char *isbn,
+                      const char *title, int year, double price)
+{
+    Book book;
+
+    memset(&book, 0, sizeof(book));
+    book.book_id = id;
+    snprintf(book.isbn, sizeof(book.isbn), "%s", isbn);
+    snprintf(book.title, sizeof(book.title), "%s", title);
+    snprintf(book.author, sizeof(book.author), "Author %d", id);
+    snprintf(book.category, sizeof(book.category), "Category");
+    book.year = year;
+    book.price = price;
+    book.copies_available = id % 5;
+    return book;
+}
+
+int main(void)
+{
+    Catalog *catalog = catalog_create();
+    Catalog *loaded = catalog_create();
+    Book a = make_book(1, "ISBN-A", "Zulu", 2001, 10.0);
+    Book b = make_book(2, "ISBN-B", "Alpha", 1999, 25.0);
+    Book duplicate_id = make_book(1, "ISBN-C", "Duplicate ID", 2020, 5.0);
+    Book duplicate_isbn = make_book(3, "ISBN-A", "Duplicate ISBN", 2020, 5.0);
+    CmpCtx ctx;
+
+    assert(catalog != NULL);
+    assert(loaded != NULL);
+    assert(catalog_size(catalog) == 0);
+    assert(catalog_sorted_field(catalog) == BOOK_FIELD_NONE);
+
+    assert(catalog_add(catalog, &a));
+    assert(catalog_add(catalog, &b));
+    assert(catalog_size(catalog) == 2);
+    assert(catalog_sorted_field(catalog) == BOOK_FIELD_NONE);
+
+    assert(!catalog_add(catalog, &duplicate_id));
+    assert(!catalog_add(catalog, &duplicate_isbn));
+    assert(catalog_size(catalog) == 2);
+
+    assert(catalog_find_by_isbn(catalog, "ISBN-A") == catalog_get(catalog, 0));
+    assert(catalog_find_by_isbn(catalog, "ISBN-B") == catalog_get(catalog, 1));
+    assert(catalog_find_by_isbn(catalog, "ISBN-MISSING") == NULL);
+
+    assert(catalog_sort(catalog, BOOK_FIELD_TITLE, SORT_QUICK, &ctx));
+    assert(catalog_sorted_field(catalog) == BOOK_FIELD_TITLE);
+    assert(strcmp(catalog_get(catalog, 0)->title, "Alpha") == 0);
+    assert(catalog_find_by_isbn(catalog, "ISBN-A") != NULL);
+    assert(catalog_find_by_isbn(catalog, "ISBN-B") != NULL);
+
+    assert(catalog_remove_by_id(catalog, 1));
+    assert(catalog_size(catalog) == 1);
+    assert(catalog_find_by_isbn(catalog, "ISBN-A") == NULL);
+    assert(catalog_find_by_isbn(catalog, "ISBN-B") != NULL);
+    assert(catalog_sorted_field(catalog) == BOOK_FIELD_NONE);
+
+    assert(catalog_save_csv(catalog, "build/test_engine_catalog.csv"));
+    assert(catalog_load_csv(loaded, "build/test_engine_catalog.csv"));
+    assert(catalog_size(loaded) == 1);
+    assert(catalog_find_by_isbn(loaded, "ISBN-B") != NULL);
+
+    assert(catalog_generate_random(catalog, 100, 2026u));
+    assert(catalog_size(catalog) == 100);
+    assert(catalog_sorted_field(catalog) == BOOK_FIELD_NONE);
+    assert(catalog_generate_random(catalog, 100, 2026u));
+    assert(catalog_size(catalog) == 100);
+
+    catalog_clear(catalog);
+    assert(catalog_size(catalog) == 0);
+    assert(catalog_data(catalog) == NULL);
+    assert(catalog_sorted_field(catalog) == BOOK_FIELD_NONE);
+
+    catalog_destroy(catalog);
+    catalog_destroy(loaded);
+    puts("test_engine.c: PASS");
+    return 0;
+}

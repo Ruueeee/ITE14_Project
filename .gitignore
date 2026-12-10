@@ -1,0 +1,9 @@
+# Build artifacts
+build/
+*.o
+
+# Generated test CSV files
+build/*.csv
+
+# Editor files
+.vscode/

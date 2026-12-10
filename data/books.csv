@@ -1,0 +1,5 @@
+book_id,isbn,title,author,category,year,price,copies_available
+1,9780000000011,The C Language,Team Alpha,Programming,2020,29.99,4
+2,9780000000028,Algorithms in Practice,Team Beta,Computer Science,2022,45.50,2
+3,9780000000035,Data Structures,Team Gamma,Computer Science,2021,39.25,3
+4,9780000000042,Digital Systems,Team Delta,Engineering,2019,55.00,1
