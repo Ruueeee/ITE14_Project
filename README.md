@@ -23,7 +23,7 @@ Requirements: GCC and the C11 standard library. The project has no third-party d
 - `build/`: object files and executables.
 - `data/`: sample CSV input.
 - `results/`: benchmark CSV output.
-- `docs/`: course project PDFs.
+- `docs/`: course project PDFs, the [codebase guide](docs/CODEBASE_GUIDE.md), the [oral defense guide](docs/DEFENSE_GUIDE.md), and the [presentation deck](docs/Library_Catalog_Project_Presentation.pptx).
 
 ## Data structures
 
